@@ -74,6 +74,7 @@ export interface Border {
  * @param persist           Keep console override even if all progress bars are 100%
  * @param header            Optional: Border object, string, or boolean. Will override initMessage and border if provided
  * @param footer            Optional: Border object, string, or boolean.
+ * @param handleSigint      Optional: boolean. By default the bar is closed on sigint. And the process is terminated.
  */
 export interface CtorOptions {
     stream: WriteStream;
@@ -87,6 +88,7 @@ export interface CtorOptions {
     border: boolean | string;
     header: Border | string | boolean;
     footer: Border | string | boolean;
+    handleSigint: boolean;
 }
 
 const CHARS = ['\u258F', '\u258E', '\u258D', '\u258C', '\u258B', '\u258A', '\u2589', '\u2588'];
@@ -143,6 +145,7 @@ export class MultiProgressBars {
             anchor = 'top',
             persist = false,
             border = false,
+            handleSigint = true,
         } = options || {};
 
         // Initialize options that might be overwritten
@@ -178,9 +181,16 @@ export class MultiProgressBars {
             this.setFooter(footer);
         }
 
-        // Setup cleanup callback for SIGINT
-        (process as NodeJS.Process).on('SIGINT', this.cleanup);
+        // Setup close callback for SIGINT
+        if (handleSigint) {
+            (process as NodeJS.Process).on('SIGINT', () => {
+                this.close();
+                // according to node docs, if there's a handler for SIGINT, default behavior
+                // (exiting) is removed, so we have to add it back ourselves.
+                process.exit();
 
+            });
+        }
         // Make new unresolved promise
         this.promise = new Promise((res, _) => this.resolve = res);
     }
@@ -278,20 +288,6 @@ export class MultiProgressBars {
             base.slice(0, left) + message + base.slice(left + stringWidth(message)),
             this.logger.width
         );
-    }
-
-    public cleanup = () => {
-        this.logger?.done();
-        if (this.intervalID) {
-            clearInterval(this.intervalID);
-        }
-        // Resolve the promise.
-        // Should we reject?
-        this.resolve();
-
-        // according to node docs, if there's a handler for SIGINT, default behavior
-        // (exiting) is removed, so we have to add it back ourselves.
-        process.exit();
     }
 
     public setHeader(options: Border | string | boolean) {
