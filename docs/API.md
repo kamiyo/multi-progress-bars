@@ -26,6 +26,7 @@ Note: `percentage` is represented as the decimal form, i.e. 0.23 = 23%
 |header|`Border \| string \| boolean`|N|`undefined`|Set the header. Pass a `Border` object, or a string, which will be displayed as input, or `true` for default `U+2500` border.|
 |footer|`Border \| string \| boolean`|N|`undefined`|Set the footer. Pass a `Border` object, or a string, which will be displayed as input, or `true` for default `U+2500` border.|
 |persist|`boolean`|N|`false`|When `true`, `mpb` will continue to intercept console functions even when all the tasks are completed; you must call `mpb.close()` to get back the original console (or else you might get wonky prompt placement afterwards). If `false`, once all tasks have completed, `mpb` will automatically restore the original console. However, if you restart a task, it will re-intercept. Use `true` if doing something like a webpack watch.|
+|handleSigint|`boolean`|N|`true`|When `true`, `mpb` will close the virtual console and terminate the process.|
 
 <span name="border">`Border` object:</span>
 | Key | Type | Required | Default | Comments |
